@@ -1147,9 +1147,12 @@ p > code, li > code, dd > code, .callout code, p span code { white-space: normal
 
 /* The demo video in the hero, and screenshots in the docs. */
 .demo { margin: 0; border: 1px solid var(--line-strong); background: var(--term-bg); box-shadow: var(--shadow); scroll-margin-top: 88px; }
-.demo-video { display: block; width: 100%; height: auto; aspect-ratio: 3024 / 1904; background: #000; }
+.demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
 .demo figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 12px 14px; border-top: 1px solid var(--line-strong); background: var(--bg-raised); font-size: 14px; color: var(--fg-muted); }
 .demo-len { font: 600 13px var(--f-mono); color: var(--tool-ink); padding-right: 14px; border-right: 1px dashed var(--line-strong); grid-row: span 2; }
+.demo.after-fig { margin-block: var(--s3); }
+.demo-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); align-items: start; }
+@media (max-width: 1000px) { .demo-3 { grid-template-columns: 1fr; } }
 .demo-note { grid-column: 2; font-size: 13px; color: var(--fg-faint); }
 .shot { border-radius: 0; }
 .shot img { background: var(--term-bg); }

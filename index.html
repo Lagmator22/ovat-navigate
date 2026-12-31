@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=56efec55">
+<link rel="stylesheet" href="assets/css/site.css?v=393d8833">
 <script src="assets/js/theme.js?v=ecc038ea"></script>
 <script src="assets/js/site.js?v=73cca493" defer></script>
 <script src="assets/js/motion.js?v=047b006c" defer></script>
@@ -66,15 +66,56 @@
     </div>
 
     <figure class="demo" id="demo">
-      <video class="demo-video" controls muted playsinline preload="metadata" poster="assets/media/ovat-tour-poster.jpg" width="2400" height="1512">
-        <source src="assets/media/ovat-tour.mp4" type="video/mp4">
-        <a href="assets/media/ovat-tour.mp4">Download the OVAT demo video (MP4, 8 MB)</a>
+      <video class="demo-video" controls playsinline preload="metadata" poster="assets/media/videos/what-it-is.jpg" width="2560" height="1440" aria-label="Video: what OVAT is">
+        <source src="assets/media/videos/what-it-is.mp4" type="video/mp4">
+        <a href="assets/media/videos/what-it-is.mp4">Download the video (MP4, 9 MB)</a>
       </video>
       <figcaption>
-        <span class="demo-len">5:03</span>
-        <span>Three recordings in one: the agent TUI with subagents and A2A on an Intel AI PC (0:00), the four engines with a run trace and <code>ovat bench</code> (0:58), and local voice dictation (4:03).</span>
+        <span class="demo-len">1:39</span>
+        <span>What OVAT is, on an Intel AI PC: one file, a check by <code>ovat doctor</code>, your own notes, and a meeting recording.</span>
       </figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="section tight" id="videos" aria-labelledby="videos-t">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="h2" id="videos-t">See it work</h2>
+      <p class="lede">Three short videos, recorded on an Intel AI PC. Waiting times are shortened.</p>
+    </div>
+    <div class="demo-3">
+    <figure class="demo">
+      <video class="demo-video" controls playsinline preload="none" poster="assets/media/videos/fixes-a-bug.jpg" width="2560" height="1440" aria-label="Video: the OVAT agent fixes a bug">
+        <source src="assets/media/videos/fixes-a-bug.mp4" type="video/mp4">
+        <a href="assets/media/videos/fixes-a-bug.mp4">Download the video (MP4, 9 MB)</a>
+      </video>
+      <figcaption>
+        <span class="demo-len">1:28</span>
+        <span>The agent finds and fixes a bug, and asks before each step. Then <code>/serve</code>, <code>/agents</code>, live power use and a trace.</span>
+      </figcaption>
+    </figure>
+    <figure class="demo">
+      <video class="demo-video" controls playsinline preload="none" poster="assets/media/videos/four-engines.jpg" width="2560" height="1440" aria-label="Video: one question through four engines">
+        <source src="assets/media/videos/four-engines.mp4" type="video/mp4">
+        <a href="assets/media/videos/four-engines.mp4">Download the video (MP4, 9 MB)</a>
+      </video>
+      <figcaption>
+        <span class="demo-len">1:38</span>
+        <span>One question through all four engines, then a run trace and <code>ovat bench</code>.</span>
+      </figcaption>
+    </figure>
+    <figure class="demo">
+      <video class="demo-video" controls playsinline preload="none" poster="assets/media/videos/voice.jpg" width="2560" height="1440" aria-label="Video: voice dictation in OVAT">
+        <source src="assets/media/videos/voice.mp4" type="video/mp4">
+        <a href="assets/media/videos/voice.mp4">Download the video (MP4, 9 MB)</a>
+      </video>
+      <figcaption>
+        <span class="demo-len">0:49</span>
+        <span><kbd>Ctrl+R</kbd> records, local Whisper writes the text, <kbd>Enter</kbd> sends it.</span>
+      </figcaption>
+    </figure>
+    </div>
   </div>
 </section>
 

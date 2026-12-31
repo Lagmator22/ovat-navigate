@@ -132,6 +132,16 @@ nav: guide
 
     <section class="arch-sec" id="bench" aria-labelledby="bench-t">
       <h2 class="h2" id="bench-t">Compare the four engines</h2>
+      <figure class="demo after-fig">
+      <video class="demo-video" controls playsinline preload="none" poster="assets/media/videos/four-engines.jpg" width="2560" height="1440" aria-label="Video: one question through four engines">
+        <source src="assets/media/videos/four-engines.mp4" type="video/mp4">
+        <a href="assets/media/videos/four-engines.mp4">Download the video (MP4, 9 MB)</a>
+      </video>
+      <figcaption>
+        <span class="demo-len">1:38</span>
+        <span>One question through all four engines, then a run trace and <code>ovat bench</code>.</span>
+      </figcaption>
+    </figure>
       <div class="code">
         <div class="code-head"><span>terminal</span></div>
 <pre><code><span class="p">$</span> ovat bench workflow.yml -i <span class="s">"What can you do?"</span> --out report.json
@@ -163,6 +173,16 @@ nav: guide
 
     <section class="arch-sec" id="tui" aria-labelledby="tui-t">
       <h2 class="h2" id="tui-t">The terminal UI</h2>
+      <figure class="demo after-fig">
+      <video class="demo-video" controls playsinline preload="none" poster="assets/media/videos/voice.jpg" width="2560" height="1440" aria-label="Video: voice dictation in OVAT">
+        <source src="assets/media/videos/voice.mp4" type="video/mp4">
+        <a href="assets/media/videos/voice.mp4">Download the video (MP4, 9 MB)</a>
+      </video>
+      <figcaption>
+        <span class="demo-len">0:49</span>
+        <span><kbd>Ctrl+R</kbd> records, local Whisper writes the text, <kbd>Enter</kbd> sends it.</span>
+      </figcaption>
+    </figure>
       <div class="prose">
         <p>Install the <code>tui</code> extra (<code>pip install "ovat[tui]"</code>, or <code>"ovat[tui,a2a]"</code> for A2A). Running <code>ovat</code> with no arguments, <code>ovat tui</code>, or <code>ovat agent</code> all open the same interactive terminal UI backed by OVAT's JSON-RPC app server. Start OVMS in one terminal if you are using a local server, then open the TUI in another:</p>
       </div>
@@ -217,6 +237,16 @@ nav: guide
       <div class="prose">
         <p>Every tool call and subagent delegation in the terminal UI passes through a single permission wrapper (<code>events.observed</code>) before running, regardless of which of the four engines drives the loop.</p>
       </div>
+      <figure class="demo after-fig">
+      <video class="demo-video" controls playsinline preload="none" poster="assets/media/videos/fixes-a-bug.jpg" width="2560" height="1440" aria-label="Video: the OVAT agent fixes a bug">
+        <source src="assets/media/videos/fixes-a-bug.mp4" type="video/mp4">
+        <a href="assets/media/videos/fixes-a-bug.mp4">Download the video (MP4, 9 MB)</a>
+      </video>
+      <figcaption>
+        <span class="demo-len">1:28</span>
+        <span>The agent finds and fixes a bug, and asks before each step. Then <code>/serve</code>, <code>/agents</code>, live power use and a trace.</span>
+      </figcaption>
+    </figure>
       <h3 class="h3 sub-h">Approvals</h3>
       <div class="prose">
         <p>In <code>workflow.yml</code> each tool and subagent is <code>allow</code>, <code>ask</code> or <code>deny</code>. When one asks, the agent pauses the worker thread and shows an approval panel: allow once, for the session, always (saved per project in <code>~/.ovat/</code>, never inside the repository), or deny. Run the same workflow non-interactively with <code>ovat run</code>, where no approver is attached, and <code>ask</code> counts as no.</p>

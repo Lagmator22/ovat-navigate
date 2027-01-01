@@ -19,12 +19,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=077177b9">
+<link rel="stylesheet" href="assets/css/site.css?v=1960c4f9">
 <script src="assets/js/theme.js?v=ecc038ea"></script>
 <script src="assets/js/site.js?v=73cca493" defer></script>
 <script src="assets/js/motion.js?v=047b006c" defer></script>
-<script src="assets/js/modules.js?v=2b16fa2d" defer></script>
-<script src="assets/js/codebase.js?v=6dd16b1a" defer></script>
+<script src="assets/js/modules.js?v=85f1e3b8" defer></script>
+<script src="assets/js/codebase.js?v=550eafdb" defer></script>
 </head>
 <body class="sheet">
 <a class="skip" href="#main">Skip to content</a>
@@ -57,9 +57,35 @@
 
 <section class="section tight cb-section" aria-label="Codebase navigator">
   <div class="wrap" id="navigator">
-    <div class="trace-bar">
-      <button class="btn btn-primary" id="trace-btn" type="button" aria-pressed="false">Follow one ovat run</button>
-      <p id="trace-text" aria-live="polite">Twelve stops, from the command line to the printed answer.</p>
+    <div class="run" id="run">
+      <div class="trace-bar">
+        <button class="btn btn-primary" id="trace-btn" type="button" aria-expanded="false" aria-controls="run-stage">Follow one ovat run</button>
+        <p>Twelve stops, from the command line to the printed answer.</p>
+      </div>
+      <div class="run-stage" id="run-stage" role="group" aria-label="One ovat run, stop by stop" inert>
+        <div class="run-clip">
+          <div class="run-rail">
+            <div class="run-bot" aria-hidden="true"><canvas class="sprite" width="16" height="16" data-robot></canvas></div>
+            <div class="run-line" aria-hidden="true"><i></i></div>
+            <ol class="run-stops" id="run-stops"></ol>
+            <div class="run-phases" id="run-phases" aria-hidden="true"></div>
+          </div>
+          <div class="run-main">
+            <div class="deck" id="deck" aria-hidden="true"></div>
+            <ol class="run-cards" id="run-cards"></ol>
+          </div>
+          <div class="run-foot">
+            <div class="diagram-controls">
+              <button class="ctl" type="button" id="run-prev" aria-label="Previous stop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+              <button class="ctl" type="button" id="run-toggle"><svg data-icon="pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg><svg data-icon="play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden><path d="M4 2.5v11l9-5.5z"/></svg><span class="lbl">Pause</span></button>
+              <button class="ctl" type="button" id="run-next" aria-label="Next stop"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+              <span class="count" id="run-count" aria-hidden="true">1 / 12</span>
+            </div>
+            <button class="ctl" type="button" id="run-open">Read <span>about main.py</span></button>
+          </div>
+          <p class="sr-only" id="run-say" aria-live="polite"></p>
+        </div>
+      </div>
     </div>
     <div class="nav-tools">
       <div class="search">

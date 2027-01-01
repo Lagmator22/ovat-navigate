@@ -1,6 +1,6 @@
 /* The interactive codebase map. Renders window.OVAT_MODULES (modules.js)
-   into package cards, a detail panel, filters, search and a guided trace of
-   one `ovat run`. Builds DOM with textContent only: no innerHTML from data. */
+   into package cards, a detail panel, filters, search and a guided run: one
+   `ovat run`, file by file. Builds DOM with textContent only: no innerHTML from data. */
 (function () {
   "use strict";
 
@@ -19,7 +19,6 @@
   var detail = document.getElementById("detail");
   var countEl = document.getElementById("mod-count");
   var traceBtn = document.getElementById("trace-btn");
-  var traceText = document.getElementById("trace-text");
 
   var maxLines = MODS.reduce(function (m, x) { return Math.max(m, x.l); }, 1);
   var byPath = {};
@@ -67,7 +66,7 @@
       fill.style.setProperty("--w", Math.max(3, Math.round((m.l / maxLines) * 100)) + "%");
       bar.appendChild(fill);
       b.appendChild(bar);
-      b.addEventListener("click", function () { stopTrace(); select(m.p, true); });
+      b.addEventListener("click", function () { pauseRun(); select(m.p, true); });
       li.appendChild(b);
       list.appendChild(li);
       buttons[m.p] = b;
@@ -146,7 +145,7 @@
         if (!byPath[r]) return;
         var b = el("button", null, r);
         b.type = "button";
-        b.addEventListener("click", function () { stopTrace(); select(r, true); buttons[r].focus(); });
+        b.addEventListener("click", function () { pauseRun(); select(r, true); buttons[r].focus(); });
         rel.appendChild(b);
       });
       body.appendChild(rel);
@@ -166,46 +165,275 @@
     }
   }
 
-  /* ---- guided trace of one ovat run ---- */
-  var traceTimer = 0;
-  var traceIndex = -1;
-  function clearTraceMarks() {
-    Object.keys(buttons).forEach(function (k) { buttons[k].classList.remove("is-trace"); });
-  }
-  function stopTrace() {
-    window.clearTimeout(traceTimer);
-    if (traceIndex >= 0) {
-      traceIndex = -1;
-      traceBtn.textContent = "Follow one ovat run";
-      traceBtn.setAttribute("aria-pressed", "false");
-      clearTraceMarks();
+  /* ---- guided run ----
+     One ovat run in a stage of fixed height. The folders it uses are a stacked
+     deck: the folder in use is at the front with all its files, and the rest
+     queue behind it in the order the run needs them. A mark glides to the file
+     in use, and a robot walks the rail above. The map and the detail panel are
+     left alone. With reduced motion it opens paused. */
+  var DWELL = 3800;
+  var runEl = document.getElementById("run");
+  var stage = document.getElementById("run-stage");
+  var deckEl = document.getElementById("deck");
+  var bot = stage.querySelector(".run-bot");
+  var toggleBtn = document.getElementById("run-toggle");
+  var openBtn = document.getElementById("run-open");
+  var cards = [], stops = [], phases = {}, folders = {}, folderIds = [];
+  var run = { open: false, playing: false, i: 0, timer: 0, walk: 0 };
+
+  TRACE.forEach(function (step, i) {
+    var file = fileName(step.p);
+    var again = TRACE.slice(0, i).some(function (s) { return s.p === step.p; });
+
+    var li = el("li");
+    var b = el("button", "run-stop");
+    b.type = "button";
+    b.setAttribute("aria-label", "Stop " + (i + 1) + ", " + file);
+    b.addEventListener("click", function () { pauseRun(); showStop(i); });
+    li.appendChild(b);
+    document.getElementById("run-stops").appendChild(li);
+    stops.push(b);
+
+    var card = el("li", "run-card");
+    card.setAttribute("data-phase", step.ph);
+    card.appendChild(el("span", "run-dir", "ovat/" + step.p.slice(0, -file.length) + (again ? " (again)" : "")));
+    card.appendChild(el("b", "run-file", file));
+    card.appendChild(el("p", "run-say", step.say));
+    var flow = el("p", "run-out");
+    flow.appendChild(el("span", null, "gets"));
+    flow.appendChild(el("code", null, i ? TRACE[i - 1].out : "ovat run"));
+    flow.appendChild(el("span", null, i === TRACE.length - 1 ? "prints" : "passes on"));
+    flow.appendChild(el("code", "is-out", step.out));
+    card.appendChild(flow);
+    document.getElementById("run-cards").appendChild(card);
+    cards.push(card);
+
+    if (!phases[step.ph]) {
+      phases[step.ph] = { node: el("span", null, step.ph), n: 0 };
+      document.getElementById("run-phases").appendChild(phases[step.ph].node);
     }
-  }
-  function traceStep() {
-    traceIndex += 1;
-    if (traceIndex >= TRACE.length) {
-      traceText.textContent = "That is the whole path. Pick any module to read about it.";
-      stopTrace();
-      return;
+    phases[step.ph].n += 1;
+    phases[step.ph].node.style.gridColumn = "span " + phases[step.ph].n;
+  });
+
+  /* ---- the deck ---- */
+  TRACE.forEach(function (step, i) {
+    var g = byPath[step.p].g;
+    if (!folders[g]) {
+      var group = GROUPS.filter(function (x) { return x.id === g; })[0];
+      var mods = MODS.filter(function (m) { return m.g === g; });
+      var d = { node: el("div", "deck-card"), rows: {}, uses: [], anim: null };
+      var head = el("div", "deck-head");
+      head.appendChild(el("b", null, group.name));
+      head.appendChild(el("span", null, mods.length + (mods.length === 1 ? " file" : " files")));
+      d.node.appendChild(head);
+      d.body = el("div", "deck-body");
+      d.list = el("div", "deck-files");
+      d.mark = el("i", "deck-mark");
+      d.list.appendChild(d.mark);
+      mods.forEach(function (m) {
+        d.rows[m.p] = el("span", "deck-file", fileName(m.p));
+        d.list.appendChild(d.rows[m.p]);
+      });
+      d.body.appendChild(d.list);
+      d.node.appendChild(d.body);
+      d.node.addEventListener("click", function () {
+        if (d.node.classList.contains("is-front")) return;
+        pauseRun();
+        showStop(nextUse(d, run.i));
+      });
+      deckEl.appendChild(d.node);
+      folders[g] = d;
+      folderIds.push(g);
     }
-    var step = TRACE[traceIndex];
-    clearTraceMarks();
-    if (buttons[step.p]) buttons[step.p].classList.add("is-trace");
-    traceText.textContent = (traceIndex + 1) + " of " + TRACE.length + ": " + step.say;
-    select(step.p, false, true);
-    traceTimer = window.setTimeout(traceStep, reduce ? 4200 : 2600);
+    folders[g].uses.push(i);
+    folders[g].rows[step.p].classList.add("is-used");
+  });
+  deckEl.style.setProperty("--n", String(folderIds.length - 1));
+
+  /* The stop where a folder is needed next, or its last one if it is done. */
+  function nextUse(d, i) {
+    var later = d.uses.filter(function (u) { return u >= i; });
+    return later.length ? later[0] : d.uses[d.uses.length - 1];
   }
-  traceBtn.addEventListener("click", function () {
-    if (traceIndex >= 0) { stopTrace(); return; }
+  function deckOrder(i) {
+    return folderIds.slice().sort(function (a, b) {
+      var x = nextUse(folders[a], i), y = nextUse(folders[b], i);
+      if ((x >= i) !== (y >= i)) return x >= i ? -1 : 1;
+      return x >= i ? x - y : y - x;
+    });
+  }
+  /* Put the mark on a file, and slide a long list so that the file shows. */
+  function placeMark(d, p) {
+    var row = d.rows[p];
+    var room = d.body.clientHeight;
+    var y = Math.max(0, Math.min(d.list.offsetHeight - room, row.offsetTop + row.offsetHeight / 2 - room / 2));
+    d.mark.style.width = row.offsetWidth + "px";
+    d.mark.style.height = row.offsetHeight + "px";
+    d.mark.style.transform = "translate(" + row.offsetLeft + "px," + row.offsetTop + "px)";
+    d.list.style.transform = "translateY(" + -y + "px)";
+  }
+  function still(d, fn) {
+    d.node.classList.add("is-still");
+    fn();
+    void d.node.offsetWidth;
+    d.node.classList.remove("is-still");
+  }
+  function depthCss(k) {
+    return "translateY(calc((var(--n) - " + k + ") * var(--peek))) scale(" + (1 - k * 0.022) + ")";
+  }
+  function showFolder(i) {
+    var step = TRACE[i];
+    var front = byPath[step.p].g;
+    deckOrder(i).forEach(function (g, k) {
+      var d = folders[g];
+      var wasFront = d.node.classList.contains("is-front");
+      var z = String(20 - k);
+      var now = null;
+      if (d.anim && d.anim.playState === "running") {   /* interrupted: go on from here */
+        var cs = window.getComputedStyle(d.node);
+        now = { transform: cs.transform, opacity: cs.opacity };
+      }
+      if (d.anim) { d.anim.cancel(); d.anim = null; }
+      if (g === front) {
+        if (wasFront) placeMark(d, step.p);
+        else still(d, function () { placeMark(d, step.p); });
+      }
+      d.node.classList.toggle("is-front", g === front);
+      d.node.style.zIndex = z;
+      d.node.style.transform = depthCss(k);
+      if (reduce || !d.node.animate) return;
+      if (wasFront && g !== front) {
+        /* The front folder drops away, then slips in at the back of the deck. */
+        d.anim = d.node.animate([
+          { transform: now ? now.transform : depthCss(0), opacity: now ? now.opacity : 1, zIndex: 40, easing: "cubic-bezier(0.5, 0, 0.75, 0.4)" },
+          { transform: depthCss(0) + " translateY(44px)", opacity: 0, zIndex: 40, offset: 0.42 },
+          { transform: depthCss(k) + " translateY(14px)", opacity: 0, zIndex: z, offset: 0.44, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          { transform: depthCss(k), opacity: 1, zIndex: z }
+        ], { duration: 1050 });
+      } else if (now) {
+        d.anim = d.node.animate([now, { transform: depthCss(k), opacity: 1 }], { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      }
+    });
+  }
+  function showStop(i) {
+    var step = TRACE[i];
+    var moved = i !== run.i;
+    run.i = i;
+    stage.style.setProperty("--i", String(i));
+    stage.setAttribute("data-phase", i === TRACE.length - 1 ? "done" : step.ph);
+    cards.forEach(function (c, j) {
+      c.classList.toggle("is-current", j === i);
+      if (j === i) c.setAttribute("aria-current", "step"); else c.removeAttribute("aria-current");
+      stops[j].classList.toggle("is-past", j < i);
+      if (j === i) stops[j].setAttribute("aria-current", "step"); else stops[j].removeAttribute("aria-current");
+    });
+    Object.keys(phases).forEach(function (k) { phases[k].node.classList.toggle("is-on", k === step.ph); });
+    document.getElementById("run-count").textContent = (i + 1) + " / " + TRACE.length;
+    document.getElementById("run-prev").disabled = i === 0;
+    document.getElementById("run-next").disabled = i === TRACE.length - 1;
+    document.getElementById("run-say").textContent = "Stop " + (i + 1) + " of " + TRACE.length + ", " + fileName(step.p) + ": " + step.say;
+    openBtn.querySelector("span").textContent = "about " + fileName(step.p);
+    showFolder(i);
+    if (moved && !reduce) {
+      bot.classList.add("is-walking");
+      window.clearTimeout(run.walk);
+      run.walk = window.setTimeout(function () { bot.classList.remove("is-walking"); }, 900);
+    }
+    syncToggle();
+  }
+  function syncToggle() {
+    var label = run.playing ? "Pause" : (run.i === TRACE.length - 1 ? "Replay" : "Play");
+    toggleBtn.querySelector(".lbl").textContent = label;
+    Array.prototype.forEach.call(toggleBtn.querySelectorAll("[data-icon]"), function (ic) {
+      ic.toggleAttribute("hidden", ic.getAttribute("data-icon") !== (run.playing ? "pause" : "play"));
+    });
+  }
+  function onScreen() {
+    var r = stage.getBoundingClientRect();
+    return !document.hidden && r.bottom > 80 && r.top < window.innerHeight;
+  }
+  function tick() {
+    window.clearTimeout(run.timer);
+    run.timer = window.setTimeout(function () {
+      if (!run.playing) return;
+      if (!onScreen()) { tick(); return; }   /* wait for the reader to come back */
+      if (run.i + 1 === TRACE.length - 1) run.playing = false;
+      showStop(run.i + 1);
+      if (run.playing) tick();
+    }, DWELL);
+  }
+  function playRun() {
+    if (run.i === TRACE.length - 1) showStop(0);
+    run.playing = true;
+    syncToggle();
+    tick();
+  }
+  function pauseRun() {
+    window.clearTimeout(run.timer);
+    run.playing = false;
+    syncToggle();
+  }
+  /* The one scroll of the whole run: bring the stage fully into view. */
+  function frameStage() {
+    var bar = document.querySelector(".top");
+    var header = (bar ? bar.offsetHeight : 0) + 8;
+    var room = window.innerHeight - header;
+    var top = runEl.getBoundingClientRect().top;
+    var h = runEl.firstElementChild.offsetHeight + stage.firstElementChild.scrollHeight;
+    if (top >= header && top + h <= window.innerHeight) return;
+    window.scrollTo({
+      top: window.scrollY + top - header - Math.max(0, (room - h) / 2),
+      behavior: reduce ? "auto" : "smooth"
+    });
+  }
+  function setRunOpen(open) {
+    run.open = open;
+    runEl.classList.toggle("is-open", open);
+    stage.toggleAttribute("inert", !open);
+    traceBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    traceBtn.textContent = open ? "Close the run" : "Follow one ovat run";
+    if (!open) { pauseRun(); return; }
+    showStop(0);
+    frameStage();
+    if (!reduce) playRun();
+  }
+  traceBtn.addEventListener("click", function () { setRunOpen(!run.open); });
+  toggleBtn.addEventListener("click", function () { if (run.playing) pauseRun(); else playRun(); });
+  function stepBy(d) {
+    pauseRun();
+    showStop(Math.max(0, Math.min(TRACE.length - 1, run.i + d)));
+  }
+  document.getElementById("run-prev").addEventListener("click", function () { stepBy(-1); });
+  document.getElementById("run-next").addEventListener("click", function () { stepBy(1); });
+  stage.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepBy(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); stepBy(1); }
+  });
+  openBtn.addEventListener("click", function () {
+    var p = TRACE[run.i].p;
+    pauseRun();
+    clearFilters();
+    select(p, true);
+    if (!window.matchMedia("(max-width: 1000px)").matches) {
+      buttons[p].focus({ preventScroll: true });
+      buttons[p].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
+  });
+  function clearFilters() {
     state.layer = "all";
     state.q = "";
     searchEl.value = "";
     Array.prototype.forEach.call(chipsEl.children, function (x, i) { x.setAttribute("aria-pressed", i === 0 ? "true" : "false"); });
     applyFilter();
-    traceBtn.textContent = "Stop";
-    traceBtn.setAttribute("aria-pressed", "true");
-    traceStep();
+  }
+  /* A resize must not animate the mark into its new place. */
+  window.addEventListener("resize", function () {
+    var step = TRACE[run.i];
+    var d = folders[byPath[step.p].g];
+    still(d, function () { placeMark(d, step.p); });
   });
+  showStop(0);
 
   applyFilter();
   var fromHash = (location.hash || "").slice(1);

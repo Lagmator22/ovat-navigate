@@ -590,18 +590,19 @@ window.OVAT_LAYERS = [
   { id: "atui", name: "Agent TUI" }
 ];
 
-/* The modules one `ovat run` passes through, in order. */
+/* The modules one `ovat run` passes through, in order. ph = the phase it
+   belongs to, out = what this stop hands to the next one. */
 window.OVAT_TRACE = [
-  { p: "cli/main.py", say: "ovat run starts in the run command." },
-  { p: "config/workflow.py", say: "_load_config() reads workflow.yml into a checked WorkflowConfig." },
-  { p: "agent/factory.py", say: "build_agent() builds the provider, the tools and the retriever." },
-  { p: "providers/backend.py", say: "The server connection is described once for whichever engine runs." },
-  { p: "agent/loop.py", say: "The native loop sends the history and the tool menu." },
-  { p: "providers/llm_ovms.py", say: "The request goes to OVMS on /v3 and the reply comes back with tool calls." },
-  { p: "tools/search_docs.py", say: "The loop runs search_docs with the model's query." },
-  { p: "providers/embeddings_genai.py", say: "The query becomes 384 numbers." },
-  { p: "providers/retriever_sqlitevec.py", say: "sqlite-vec returns the closest chunks and their source paths." },
-  { p: "agent/loop.py", say: "The result goes into the history; the next reply has no tool calls, so it is the answer." },
-  { p: "text.py", say: "Reasoning is stripped and the answer checked for undecoded tool calls." },
-  { p: "cli/main.py", say: "The answer and the sources line are printed, and the trace is written if asked." }
+  { p: "cli/main.py", ph: "read", out: "workflow.yml", say: "ovat run starts in the run command." },
+  { p: "config/workflow.py", ph: "read", out: "WorkflowConfig", say: "_load_config() reads workflow.yml into a checked WorkflowConfig." },
+  { p: "agent/factory.py", ph: "build", out: "provider, tools, retriever", say: "build_agent() builds the provider, the tools and the retriever." },
+  { p: "providers/backend.py", ph: "build", out: "server connection", say: "The server connection is described once for whichever engine runs." },
+  { p: "agent/loop.py", ph: "ask", out: "history + tool menu", say: "The native loop sends the history and the tool menu." },
+  { p: "providers/llm_ovms.py", ph: "ask", out: "tool calls", say: "The request goes to OVMS on /v3 and the reply comes back with tool calls." },
+  { p: "tools/search_docs.py", ph: "search", out: "query", say: "The loop runs search_docs with the model's query." },
+  { p: "providers/embeddings_genai.py", ph: "search", out: "384 numbers", say: "The query becomes 384 numbers." },
+  { p: "providers/retriever_sqlitevec.py", ph: "search", out: "chunks + source paths", say: "sqlite-vec returns the closest chunks and their source paths." },
+  { p: "agent/loop.py", ph: "answer", out: "answer", say: "The result goes into the history; the next reply has no tool calls, so it is the answer." },
+  { p: "text.py", ph: "answer", out: "checked answer", say: "Reasoning is stripped and the answer checked for undecoded tool calls." },
+  { p: "cli/main.py", ph: "answer", out: "answer + sources", say: "The answer and the sources line are printed, and the trace is written if asked." }
 ];

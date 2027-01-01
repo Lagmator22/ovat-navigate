@@ -1134,7 +1134,8 @@ p > code, li > code, dd > code, .callout code, p span code { white-space: normal
 .plot .mk { transform-box: fill-box; transform-origin: center; }
 .plot .bar.mk { transform-origin: 50% 100%; }
 .js .plot-ready .mk { opacity: 0; transform: scale(0.4); }
-.js .plot-ready .bar.mk { transform: scaleY(0); }
+/* :not(.plot-in), or this outranks the rule below and the bars never grow. */
+.js .plot-ready:not(.plot-in) .bar.mk { transform: scaleY(0); }
 .js .plot-in .mk { opacity: 1; transform: none; transition: opacity 520ms var(--ease-soft), transform 720ms var(--ease-soft); }
 .js .anim-ready .dot { transform: scale(0.5); }
 .js .anim-in .dot { transform: none; transition: opacity 500ms var(--ease-soft), transform 600ms var(--ease-soft); transition-delay: calc(var(--i, 0) * 160ms); }
